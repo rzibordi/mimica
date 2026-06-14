@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mímica Reversa</title>
+    <style>
+        :root {
+            --bg-color: #121214;
+            --text-color: #e1e1e6;
+            --primary: #8257e5;
+            --primary-hover: #9466ff;
+            --secondary: #04d361;
+            --secondary-hover: #05e66a;
+            --warning: #f6ad55;
+            --warning-hover: #fbd38d;
+            --danger: #e53e3e;
+            --card-bg: #202024;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            text-align: center;
+        }
+
+        header {
+            padding: 1.5rem 1rem;
+            background-color: var(--card-bg);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: var(--primary);
+        }
+
+        .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Menu Principal */
+        #menu {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            width: 100%;
+        }
+
+        .config-box {
+            background-color: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            border: 1px solid #323238;
+        }
+
+        .config-box label {
+            display: block;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: #a8a8b3;
+        }
+
+        .config-box select {
+            width: 100%;
+            padding: 0.8rem;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            background-color: #121214;
+            color: var(--text-color);
+            border: 1px solid #323238;
+            outline: none;
+        }
+
+        .btn {
+            padding: 1.2rem;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+            width: 100%;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-action { background-color: var(--primary); }
+        .btn-action:hover { background-color: var(--primary-hover); }
+
+        .btn-object { background-color: var(--secondary); margin-top: 0.5rem; }
+        .btn-object:hover { background-color: var(--secondary-hover); }
+
+        /* Tela de Jogo */
+        #game {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            justify-content: space-between;
+        }
+
+        .category-label {
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #a8a8b3;
+            margin-bottom: 1rem;
+        }
+
+        .word-card {
+            background-color: var(--card-bg);
+            width: 100%;
+            padding: 3rem 1rem;
+            border-radius: 16px;
+            border: 2px solid var(--primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 250px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+        }
+
+        #word-display {
+            font-size: 2.8rem;
+            font-weight: 900;
+            line-height: 1.2;
+            word-break: break-word;
+        }
+
+        /* Timer e Controles */
+        .timer-container {
+            margin-top: 1.5rem;
+            width: 100%;
+        }
+
+        #timer-display {
+            font-size: 4rem;
+            font-weight: bold;
+            font-family: 'Courier New', Courier, monospace;
+            margin-bottom: 0.5rem;
+            transition: color 0.3s;
+        }
+
+        .time-up {
+            color: var(--danger);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .game-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .btn-timer { background-color: var(--warning); color: #121214; }
+        .btn-timer:hover { background-color: var(--warning-hover); }
+
+        .btn-next { background-color: var(--primary); }
+        .btn-next:hover { background-color: var(--primary-hover); }
+
+        .btn-back {
+            background-color: transparent;
+            border: 2px solid #323238;
+            color: #a8a8b3;
+            padding: 1rem;
+            font-size: 1.1rem;
+        }
+        
+        .counter {
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            color: #a8a8b3;
+        }
+
+        footer {
+            padding: 1rem;
+            text-align: center;
+            color: #a8a8b3;
+            font-size: 0.9rem;
+            background-color: var(--bg-color);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Mímica Reversa</h1>
+    </header>
+
+    <div class="container">
+        <!-- Tela de Seleção e Configuração -->
+        <div id="menu">
+            <div class="config-box">
+                <label for="time-select">Tempo do Timer:</label>
+                <select id="time-select">
+                    <option value="30">30 Segundos</option>
+                    <option value="60" selected>1 Minuto</option>
+                    <option value="90">1 Minuto e 30 Segundos</option>
+                    <option value="120">2 Minutos</option>
+                </select>
+            </div>
+
+            <p style="font-size: 1.1rem; margin-bottom: 0.5rem; color: #a8a8b3;">
+                Escolha a categoria para começar:
+            </p>
+            <button class="btn btn-action" onclick="startGame('acoes')">Ações (100)</button>
+            <button class="btn btn-object" onclick="startGame('objetos')">Objetos (200)</button>
+        </div>
+
+        <!-- Tela do Jogo -->
+        <div id="game">
+            <div class="category-label" id="current-category">Categoria</div>
+            
+            <div class="word-card">
+                <div id="word-display">Preparando...</div>
+            </div>
+            
+            <div class="counter" id="word-counter">Palavras restantes: 0</div>
+
+            <div class="timer-container">
+                <div id="timer-display">01:00</div>
+            </div>
+
+            <div class="game-controls">
+                <button class="btn btn-timer" id="btn-timer" onclick="toggleTimer()">▶ Iniciar Tempo</button>
+                <button class="btn btn-next" onclick="nextWord()">⏭ Próxima Palavra</button>
+                <button class="btn btn-back" onclick="backToMenu()">Voltar ao Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rodapé de Créditos -->
+    <footer>
+        <p>Projeto e Desenvolvimento <br><strong>by NASA (Ricardo)</strong></p>
+    </footer>
+
+    <script>
+        // Conjunto de 100 Ações
+        const acoesBase = [
+            "Correr", "Pular", "Nadar", "Dormir", "Comer", "Chorar", "Rir", "Dançar", "Cantar", "Ler",
+            "Escrever", "Dirigir", "Voar", "Pescar", "Cozinhar", "Varrer", "Lavar", "Passar roupa", "Abraçar", "Beijar",
+            "Lutar", "Escalar", "Cavar", "Esconder", "Procurar", "Jogar futebol", "Jogar basquete", "Andar de bicicleta", "Patinar", "Surfar",
+            "Digitar", "Pintar", "Desenhar", "Costurar", "Martelar", "Serrar", "Plantar", "Regar", "Colher", "Cheirar",
+            "Provar", "Ouvir", "Observar", "Aplaudir", "Bocejar", "Espirrar", "Tossir", "Soluçar", "Assobiar", "Sussurrar",
+            "Gritar", "Morder", "Mastigar", "Engolir", "Cuspir", "Chutar", "Socar", "Pular corda", "Empinar pipa", "Andar de skate",
+            "Fazer malabarismo", "Tocar violão", "Tocar piano", "Tocar bateria", "Reger orquestra", "Fotografar", "Filmar", "Maquiar", "Pentear", "Barbear",
+            "Escovar os dentes", "Tomar banho", "Secar o cabelo", "Amarrar o sapato", "Abotoar a camisa", "Abrir a porta", "Fechar a janela", "Acender a luz", "Apagar o fogo", "Soprar a vela",
+            "Cortar o bolo", "Descascar a maçã", "Espremer a laranja", "Bater palmas", "Estalar os dedos", "Cruzar os braços", "Piscar o olho", "Levantar a sobrancelha", "Franzir a testa", "Mostrar a língua",
+            "Dar tchau", "Pedir carona", "Pedir silêncio", "Fazer reverência", "Marchar", "Rastejar", "Tropeçar", "Escorregar", "Cair", "Levantar"
+        ];
+
+        // Conjunto de 200 Objetos
+        const objetosBase = [
+            "Cadeira", "Mesa", "Sofá", "Cama", "Travesseiro", "Cobertor", "Guarda-roupa", "Espelho", "Tapete", "Cortina",
+            "Televisão", "Controle remoto", "Computador", "Celular", "Tablet", "Fone de ouvido", "Carregador", "Tomada", "Lâmpada", "Ventilador",
+            "Ar-condicionado", "Geladeira", "Fogão", "Micro-ondas", "Liquidificador", "Batedeira", "Torradeira", "Panela", "Frigideira", "Prato",
+            "Copo", "Xícara", "Faca", "Garfo", "Colher", "Tábua de cortar", "Rolo de massa", "Abridor de latas", "Saca-rolhas", "Vassoura",
+            "Rodo", "Pá de lixo", "Balde", "Esfregão", "Esponja", "Detergente", "Sabão", "Amaciante", "Pregador de roupa", "Ferro de passar",
+            "Tábua de passar", "Secador de cabelo", "Chapinha", "Escova de cabelo", "Pente", "Escova de dentes", "Pasta de dentes", "Fio dental", "Sabonete", "Xampu",
+            "Condicionador", "Toalha", "Papel higiênico", "Desodorante", "Perfume", "Batom", "Maquiagem", "Esmalte", "Tesoura", "Cortador de unhas",
+            "Pinça", "Agulha", "Linha", "Botão", "Alfinete", "Fita métrica", "Zíper", "Cadarço", "Sapato", "Tênis",
+            "Bota", "Sandália", "Chinelo", "Meia", "Calça", "Bermuda", "Short", "Saia", "Vestido", "Blusa",
+            "Camisa", "Camiseta", "Casaco", "Jaqueta", "Suéter", "Cachecol", "Luva", "Gorro", "Chapéu", "Boné",
+            "Cinto", "Gravata", "Relógio", "Pulseira", "Colar", "Anel", "Brinco", "Óculos", "Lente de contato", "Guarda-chuva",
+            "Capa de chuva", "Bolsa", "Mochila", "Carteira", "Mala", "Chave", "Chaveiro", "Cadeado", "Porta", "Janela",
+            "Maçaneta", "Trinco", "Torneira", "Chuveiro", "Vaso sanitário", "Pia", "Banheira", "Toalheiro", "Saboneteira", "Lixeira",
+            "Saco de lixo", "Jornal", "Revista", "Livro", "Caderno", "Bloco de notas", "Agenda", "Caneta", "Lápis", "Borracha",
+            "Apontador", "Régua", "Compasso", "Cola", "Fita adesiva", "Clipe", "Grampeador", "Furador de papel", "Pasta", "Envelope",
+            "Selo", "Carimbo", "Quadro", "Giz", "Apagador", "Lancheira", "Garrafa de água", "Marmita", "Guarda-sol", "Cadeira de praia",
+            "Esteira", "Boia", "Prancha de surfe", "Raquete", "Bola", "Rede", "Cesta", "Taco", "Patins", "Skate",
+            "Bicicleta", "Capacete", "Joelheira", "Cotoveleira", "Pipa", "Ioiô", "Pião", "Boneca", "Carrinho", "Urso de pelúcia",
+            "Quebra-cabeça", "Baralho", "Dado", "Dominó", "Xadrez", "Dama", "Lego", "Videogame", "Joystick", "Flauta",
+            "Violão", "Piano", "Bateria", "Pandeiro", "Microfone", "Caixa de som", "Câmera", "Tripé", "Binóculo", "Telescópio"
+        ];
+
+        let listaAtual = [];
+        let categoriaAtual = "";
+        
+        // Variáveis do Timer
+        let selectedTime = 60;
+        let timeRemaining = 60;
+        let timerInterval = null;
+        let isTimerRunning = false;
+
+        // Função para embaralhar o array (Fisher-Yates)
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // Lógica do Jogo
+        function startGame(categoria) {
+            document.getElementById('menu').style.display = 'none';
+            document.getElementById('game').style.display = 'flex';
+            
+            categoriaAtual = categoria;
+            selectedTime = parseInt(document.getElementById('time-select').value);
+            
+            // Define visual da categoria
+            if (categoria === 'acoes') {
+                document.getElementById('current-category').innerText = "Ação";
+                document.querySelector('.word-card').style.borderColor = "var(--primary)";
+                document.querySelector('.btn-next').style.backgroundColor = "var(--primary)";
+                listaAtual = shuffle([...acoesBase]);
+            } else {
+                document.getElementById('current-category').innerText = "Objeto";
+                document.querySelector('.word-card').style.borderColor = "var(--secondary)";
+                document.querySelector('.btn-next').style.backgroundColor = "var(--secondary)";
+                listaAtual = shuffle([...objetosBase]);
+            }
+
+            nextWord();
+        }
+
+        function nextWord() {
+            const display = document.getElementById('word-display');
+            const counter = document.getElementById('word-counter');
+
+            resetTimer(); // Sempre que puxar nova palavra, reseta o timer
+
+            if (listaAtual.length === 0) {
+                display.innerText = "Acabou!";
+                counter.innerText = "Todas as palavras desta categoria foram sorteadas.";
+                return;
+            }
+
+            // Pega a última palavra do array e remove da lista
+            const palavra = listaAtual.pop();
+            display.innerText = palavra;
+            counter.innerText = `Palavras restantes: ${listaAtual.length}`;
+        }
+
+        function backToMenu() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            document.getElementById('game').style.display = 'none';
+            document.getElementById('menu').style.display = 'flex';
+        }
+
+        // Lógica do Timer
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            timeRemaining = selectedTime;
+            
+            const timerDisplay = document.getElementById('timer-display');
+            timerDisplay.innerText = formatTime(timeRemaining);
+            timerDisplay.classList.remove('time-up');
+            
+            document.getElementById('btn-timer').innerHTML = "▶ Iniciar Tempo";
+        }
+
+        function toggleTimer() {
+            const btnTimer = document.getElementById('btn-timer');
+            const timerDisplay = document.getElementById('timer-display');
+
+            if (isTimerRunning) {
+                // Pausar
+                clearInterval(timerInterval);
+                isTimerRunning = false;
+                btnTimer.innerHTML = "▶ Continuar";
+            } else {
+                // Iniciar
+                if (timeRemaining <= 0) resetTimer(); // Se já estava zerado, começa de novo
+
+                isTimerRunning = true;
+                btnTimer.innerHTML = "⏸ Pausar Tempo";
+                
+                timerInterval = setInterval(() => {
+                    timeRemaining--;
+                    timerDisplay.innerText = formatTime(timeRemaining);
+                    
+                    if (timeRemaining <= 0) {
+                        clearInterval(timerInterval);
+                        isTimerRunning = false;
+                        timerDisplay.classList.add('time-up');
+                        btnTimer.innerHTML = "🔄 Reiniciar Tempo";
+                        
+                        // Tenta vibrar o celular caso o navegador permita
+                        if(navigator.vibrate) navigator.vibrate([500, 200, 500]);
+                    }
+                }, 1000);
+            }
+        }
+    </script>
+</body>
+</html>
